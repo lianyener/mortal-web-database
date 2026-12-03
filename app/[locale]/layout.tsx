@@ -10,9 +10,17 @@ import { QueryProvider } from '@/components/providers/QueryProvider';
 import { routing } from '@/i18n/routing';
 import './globals.css';
 
+// 生成靜態頁面
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 // 頁面標題
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
+export async function generateMetadata({ params }: { params: Promise<{ locale?: string }> }): Promise<Metadata> {
+  const { locale = 'zh-tw' } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const t = await getTranslations({ locale });
   const siteTitle = t.has('Web.SiteTitle') ? t('Web.SiteTitle') : 'Mortal Web Database';
   return { title: { template: `%s - ${siteTitle}`, default: siteTitle }, description: t('About.introduction.0') };
 }
@@ -37,13 +45,13 @@ export default async function RootLayout({ children, params }: Readonly<{ childr
         <body className='min-h-full flex flex-col'>
           <NextIntlClientProvider messages={messages} locale={locale}>
             <QueryProvider>
-              <NuqsAdapter>
-                {children}
-                {/* 全域側邊欄 */}
-                <Suspense fallback={null}>
+              {children}
+              <Suspense fallback={null}>
+                <NuqsAdapter>
+                  {/* 全域側邊欄 */}
                   <GlobalSidebar />
-                </Suspense>
-              </NuqsAdapter>
+                </NuqsAdapter>
+              </Suspense>
             </QueryProvider>
           </NextIntlClientProvider>
         </body>
