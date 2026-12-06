@@ -8,6 +8,31 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 // 記錄當前所屬的 Trigger ID
 export const TriggerContext = createContext<string | null>(null);
 
+// 具備獨立主頁面的分類（可用於中鍵 / Ctrl+左鍵開新分頁）
+const DETAIL_PAGE_CATEGORIES = new Set([
+  'mission',
+  'trigger',
+  'position',
+  'script',
+  'combat',
+  'battle',
+  'flag',
+  'character',
+  'combatcharacter',
+  'book',
+  'equip',
+  'special',
+  'misc',
+  'free',
+  'talent',
+  'effect',
+  'groupstat',
+  'time',
+  'achievement',
+  'end',
+  'dead'
+]);
+
 export function ParsedText({ text }: { text: string }) {
   const router = useRouter();
   const pathname = usePathname() || '';
@@ -81,6 +106,10 @@ export function ParsedText({ text }: { text: string }) {
             const inEventPage = pathname.endsWith('/event');
             const inRandomPage = pathname.endsWith('/random');
 
+            // 側邊欄對應的實際分類與 ID
+            let sidebarCategory = category;
+            let sidebarTargetId = targetId;
+
             switch (category) {
               case 'Stat':
               case 'Enemy':
@@ -127,6 +156,35 @@ export function ParsedText({ text }: { text: string }) {
                 isPageNav = true;
                 href = `/${targetId.toLowerCase()}`;
                 break;
+              case 'Buff':
+              case 'Debuff':
+              case 'Support':
+                sidebarCategory = 'Effect';
+                sidebarTargetId = targetId.split('.')[0];
+                break;
+              case 'Flag':
+              case 'RelationshipFlag':
+                sidebarCategory = 'Flag';
+                sidebarTargetId = targetId.split('.')[0];
+                break;
+              case 'Relationship':
+                sidebarCategory = 'Character';
+                break;
+            }
+
+            // 側邊欄類別若具備主頁面，也設定對應 href 以支援中鍵 / Ctrl+左鍵開新分頁
+            if (isLink && !href && sidebarTargetId && DETAIL_PAGE_CATEGORIES.has(sidebarCategory.toLowerCase())) {
+              href = `/${sidebarCategory.toLowerCase()}/${sidebarTargetId}`;
+            }
+
+            // 只有emoji -> 找不到用詞
+            if (translated == translateTerm(`LabelIcon.${category}`)) {
+              if (category === 'Effect') {
+                contentNode = `${translated}${targetId}`;
+              } else {
+                contentNode = `${translated}${translateTermWithParam('Web.Unknown', `Web.Label.${category}`)}(${targetId.split('.')[0]})`;
+                isLink = false;
+              }
             }
 
             // 設定點擊事件
@@ -150,13 +208,13 @@ export function ParsedText({ text }: { text: string }) {
                 }
               }
 
-              // 允許原生的新分頁行為 (Ctrl+Click, 中鍵等) 不被覆寫
-              if ((isPageNav || isHashNav) && (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0)) {
+              // 阻止事件冒泡（避免影響外層可折疊區塊）
+              e.stopPropagation();
+
+              // 允許原生的新分頁行為 (Ctrl+Click, Cmd+Click, 中鍵等) 不被覆寫
+              if (href && (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0)) {
                 return;
               }
-
-              // 阻止事件冒泡
-              e.stopPropagation();
 
               // 側邊欄狀態
               const sidebarState = useSidebarStore.getState();
@@ -185,35 +243,12 @@ export function ParsedText({ text }: { text: string }) {
                 return;
               }
 
-              // 依分類處理點擊開啟側邊欄
-              switch (category) {
-                case 'Buff':
-                case 'Debuff':
-                case 'Support':
-                  sidebarState.openSidebar('Effect', targetId.split('.')[0]);
-                  break;
-                case 'Flag':
-                case 'RelationshipFlag':
-                  sidebarState.openSidebar('Flag', targetId.split('.')[0]);
-                  break;
-                case 'Relationship':
-                  sidebarState.openSidebar('Character', targetId);
-                  break;
-                default:
-                  if (isLink) sidebarState.openSidebar(category, targetId);
-                  break;
+              // 左鍵開啟側邊欄（阻止 <Link> 預設導頁）
+              if (isLink) {
+                e.preventDefault();
+                sidebarState.openSidebar(sidebarCategory, sidebarTargetId);
               }
             };
-
-            // 只有emoji -> 找不到用詞
-            if (translated == translateTerm(`LabelIcon.${category}`)) {
-              if (category === 'Effect') {
-                contentNode = `${translated}${targetId}`;
-              } else {
-                contentNode = `${translated}${translateTermWithParam('Web.Unknown', `Web.Label.${category}`)}(${targetId.split('.')[0]})`;
-                isLink = false;
-              }
-            }
 
             const categoryAlias: { [key: string]: string } = {
               Talent: 'PlayerTalent',
@@ -307,13 +342,13 @@ export function ParsedText({ text }: { text: string }) {
             const className = `inline-flex items-center font-semibold text-inherit transition-colors hover:text-current/80 ${isLink ? 'cursor-pointer' : ''}`;
             let triggerContent;
 
-            if (isPageNav) {
+            if (isLink && isPageNav) {
               triggerContent = (
                 <Link href={href} target={isNewWindow ? '_blank' : undefined} prefetch={false} onClick={handleClick} className={className}>
                   {contentNode}
                 </Link>
               );
-            } else if (isHashNav) {
+            } else if (isLink && (isHashNav || href)) {
               triggerContent = (
                 <Link href={href} prefetch={false} onClick={handleClick} className={className}>
                   {contentNode}

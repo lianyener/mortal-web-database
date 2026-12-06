@@ -340,8 +340,8 @@ function DataRelation({ phase, types }: { phase: string; types: any }) {
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 flex-1'>
                 {ids.map((id: string) => (
                   <div key={id} className='flex items-start overflow-hidden'>
-                    {/* 關聯項目，強制覆寫內部按鈕樣式 */}
-                    <div className='flex-1 min-w-0 **:[[role=button]]:block **:[[role=button]]:w-full **:[[role=button]]:text-left **:[[role=button]]:truncate'>
+                    {/* 關聯項目，強制覆寫內部連結與按鈕樣式 */}
+                    <div className='flex-1 min-w-0 [&_a]:block [&_a]:w-full [&_a]:text-left [&_a]:truncate **:[[role=button]]:block **:[[role=button]]:w-full **:[[role=button]]:text-left **:[[role=button]]:truncate'>
                       <ParsedText text={`[*Label.${type},${id}*]`} />
                     </div>
                   </div>
