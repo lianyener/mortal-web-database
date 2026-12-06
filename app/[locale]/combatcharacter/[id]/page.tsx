@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useItemDetail } from '@/hooks/queries/useItemDetail';
 import { useSidebarStore } from '@/store/useSidebarStore';
-import { getCombatCharacterNameId } from '@/lib/utils';
+import { getCombatCharacterNameId, getStatLevelKey } from '@/lib/utils';
 import { DataRelation } from '@/components/shared/DataRelation';
 import { ParsedText } from '@/components/shared/ParsedText';
 import { TopNavbar } from '@/components/layout/TopNavbar';
@@ -53,12 +53,6 @@ const OTHER_STAT_KEYS = [
 
 // 行動權重順序
 const ACTION_RATE_KEYS = ['curse', 'attack', 'weapon', 'ultimate', 'block'] as const;
-
-// 取得 0~100 數值對應的分級翻譯鍵 (0~19 -> 01, 20~39 -> 02, ..., 80~100 -> 05)
-function getStatLevelKey(key: string, value: number) {
-  const level = Math.min(5, Math.max(1, Math.floor(value / 20) + 1));
-  return `StatLevel.${key}0${level}`;
-}
 
 export default function CombatCharacterDetailClient() {
   return (

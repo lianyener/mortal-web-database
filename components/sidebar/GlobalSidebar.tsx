@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { useSidebarStore } from '@/store/useSidebarStore';
 import { useItemDetail } from '@/hooks/queries/useItemDetail';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
-import { getCombatCharacterNameId } from '@/lib/utils';
+import { getCombatCharacterNameId, getStatLevelKey } from '@/lib/utils';
 import { ParsedText } from '@/components/shared/ParsedText';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -166,6 +166,8 @@ function SidebarContent({ category, id, data }: any) {
   switch (category) {
     case 'Flag':
       return <FlagInfo id={id} data={data} />;
+    case 'CombatCharacter':
+      return <CombatCharacterInfo id={id} data={data} />;
     default:
       return <DefaultInfo category={category} id={id} data={data} />;
   }
@@ -174,8 +176,7 @@ function SidebarContent({ category, id, data }: any) {
 // 通用面板
 function DefaultInfo({ category, id, data }: any) {
   const { translateTerm, translateTermWithParam } = useAppTranslation();
-  const labelId = category === 'CombatCharacter' ? getCombatCharacterNameId(id) : id;
-  const name = translateTermWithParam(`LabelName.${category}`, labelId);
+  const name = translateTermWithParam(`LabelName.${category}`, id);
   const categoryAlias: { [key: string]: string } = { Talent: 'PlayerTalent', Dead: 'Library', End: 'Library', Achievement: 'Library', Effect: 'CombatSkill' };
   const desc = translateTerm(`${categoryAlias[category] ?? category}.Desc.${id}`, undefined, 0) || translateTerm(`${categoryAlias[category] ?? category}.${id}.Desc`, undefined, 0);
 
@@ -193,18 +194,145 @@ function DefaultInfo({ category, id, data }: any) {
             <div className='font-semibold text-lg'>{name}</div>
           </div>
         )}
-        {category === 'CombatCharacter' && data.balance && (
-          <div>
-            <div className='text-xs text-muted-foreground mb-1'>{translateTerm('PlayerStat.balance')}</div>
-            <div className='font-semibold text-base'>{translateTerm(`CombatStatBalance.${data.balance}`)}</div>
-          </div>
-        )}
         {desc && (
           <div>
             <div className='text-xs text-muted-foreground mb-1'>{translateTerm('Web.Desc')}</div>
             <div className='text-sm leading-relaxed'>{desc}</div>
           </div>
         )}
+      </div>
+
+      {/* 關聯區塊 */}
+      <SidebarRelation data={data} />
+    </div>
+  );
+}
+
+// CombatCharacter 專用面板
+const CC_CORE_STAT_KEYS = ['life', 'stamina', 'dexterity', 'm-sword', 'm-fist', 'm-projectile'] as const;
+const CC_UPPER_STAT_KEYS = ['poison-value', 'paralysis-value', 'poison-resistance', 'paralysis-resistance', 'talking'] as const;
+const CC_LOWER_STAT_KEYS = ['disposition', 'behaviour', 'karma', 'training', 'internal'] as const;
+
+function CombatCharacterInfo({ id, data }: any) {
+  const { translateTerm, translateTermWithParam } = useAppTranslation();
+  const name = translateTermWithParam('LabelName.CombatCharacter', getCombatCharacterNameId(id));
+
+  const balanceStyles: Record<string, string> = {
+    Boss: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30',
+    Elite: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
+    Mob: 'bg-muted text-muted-foreground border-border'
+  };
+
+  return (
+    <div className='flex flex-col gap-6'>
+      {/* 基本資訊區塊 */}
+      <div className='space-y-3 bg-background p-4 rounded-lg border shadow-sm'>
+        <div>
+          <div className='text-xs text-muted-foreground mb-1'>{translateTerm('Web.Id')}</div>
+          <div className='font-semibold font-mono text-base break-all'>{id}</div>
+        </div>
+        <div className='grid grid-cols-2 gap-3'>
+          <div>
+            <div className='text-xs text-muted-foreground mb-1'>{translateTerm('Web.Name')}</div>
+            <div className='font-semibold text-base'>{name || translateTerm('System.NA')}</div>
+          </div>
+          {data.balance && (
+            <div>
+              <div className='text-xs text-muted-foreground mb-1'>{translateTerm('PlayerStat.balance')}</div>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border ${balanceStyles[data.balance] ?? balanceStyles.Mob}`}>
+                {translateTerm(`CombatStatBalance.${data.balance}`)}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 基本屬性區塊 */}
+      <div className='space-y-3'>
+        <h4 className='font-bold text-base border-b pb-2'>{translateTerm('System.Title.Property')}</h4>
+        <div className='p-4 bg-background rounded-xl border shadow-sm space-y-3'>
+          {/* 血量 / 氣力 */}
+          <div className='grid grid-cols-2 gap-x-6 gap-y-1.5'>
+            <div className='flex items-center justify-between gap-2 py-1 text-sm'>
+              <span className='inline-flex items-center gap-1.5 text-muted-foreground'>
+                {translateTerm('PlayerStat.hp')}
+              </span>
+              <span className='font-mono tabular-nums font-semibold text-foreground'>{data.hp ?? 0}</span>
+            </div>
+            <div className='flex items-center justify-between gap-2 py-1 text-sm'>
+              <span className='inline-flex items-center gap-1.5 text-muted-foreground'>
+                {translateTerm('PlayerStat.sp')}
+              </span>
+              <span className='font-mono tabular-nums font-semibold text-foreground'>{data.sp ?? 0}</span>
+            </div>
+          </div>
+
+          {/* 六維基本屬性 */}
+          <div className='grid grid-cols-2 gap-x-6 gap-y-1.5 pt-2 border-t border-border/50'>
+            {CC_CORE_STAT_KEYS.map((key) => {
+              const desc = translateTerm(`PlayerStatDesc.${key}`, undefined, 0);
+              return (
+                <div key={key} title={desc || undefined} className='flex items-center justify-between gap-2 py-1 text-sm'>
+                  <span className='text-muted-foreground'>{translateTerm(`PlayerStat.${key}`)}</span>
+                  <span className='font-mono tabular-nums font-semibold text-foreground'>{data[key] ?? 0}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 屬性列表 (上半) */}
+          <div className='grid grid-cols-2 gap-x-6 gap-y-1.5 pt-2 border-t border-border/50'>
+            {CC_UPPER_STAT_KEYS.map((key) => {
+              const desc = translateTerm(`PlayerStatDesc.${key}`, undefined, 0);
+              return (
+                <div key={key} title={desc || undefined} className='flex items-center justify-between gap-2 py-1 text-sm'>
+                  <span className='text-muted-foreground'>{translateTerm(`PlayerStat.${key}`)}</span>
+                  <span className='font-mono tabular-nums font-semibold text-foreground'>{data[key] ?? 0}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 屬性列表 (下半) */}
+          <div className='grid grid-cols-2 gap-x-6 gap-y-1.5 pt-2 border-t border-border/50'>
+            {CC_LOWER_STAT_KEYS.map((key) => {
+              const val = Number(data[key]) || 0;
+              const levelLabel = translateTerm(getStatLevelKey(key, val), undefined, 0);
+
+              return (
+                <div key={key} className='flex items-center justify-between gap-2 py-1 text-sm'>
+                  <span className='text-muted-foreground'>{translateTerm(`PlayerStat.${key}`)}</span>
+                  <span className='inline-flex items-center gap-1.5 shrink-0'>
+                    {levelLabel && <span className='text-foreground'>{levelLabel}</span>}
+                    <span className='font-mono tabular-nums font-semibold text-foreground'>({val})</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 技能區塊 */}
+      <div className='space-y-3'>
+        <h4 className='font-bold text-base border-b pb-2'>{translateTerm('System.Title.Talent')}</h4>
+        <div className='p-4 bg-background rounded-xl border shadow-sm'>
+          {Array.isArray(data.talents) && data.talents.length > 0 ? (
+            <div className='flex flex-wrap gap-2'>
+              {data.talents.map((talent: { id: string; level: number }, idx: number) => (
+                <div
+                  key={`${talent.id}_${idx}`}
+                  className='inline-flex items-center gap-1.5 px-2.5 py-1 bg-muted/40 border border-border/50 rounded-md text-sm hover:border-primary/40 transition-colors'
+                >
+                  <ParsedText text={`[*Label.Talent,${talent.id}*]`} />
+                  <span className='text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground'>Lv.{talent.level}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className='text-sm text-muted-foreground'>{translateTerm('System.NA')}</div>
+          )}
+        </div>
       </div>
 
       {/* 關聯區塊 */}
