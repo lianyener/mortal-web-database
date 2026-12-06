@@ -5,6 +5,7 @@ import achievementData from '@/public/data/achievement/all.json';
 import battleData from '@/public/data/battle/all.json';
 import bookData from '@/public/data/book/all.json';
 import characterData from '@/public/data/character/all.json';
+import combatCharacterData from '@/public/data/combatcharacter/all.json';
 import combatData from '@/public/data/combat/all.json';
 import deadData from '@/public/data/dead/all.json';
 import effectData from '@/public/data/effect/all.json';
@@ -70,6 +71,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/battle', priority: 0.8, freq: 'weekly' as const },
     { path: '/book', priority: 0.8, freq: 'weekly' as const },
     { path: '/character', priority: 0.8, freq: 'weekly' as const },
+    { path: '/combatcharacter', priority: 0.8, freq: 'weekly' as const },
     { path: '/combat', priority: 0.8, freq: 'weekly' as const },
     { path: '/dead', priority: 0.8, freq: 'weekly' as const },
     { path: '/effect', priority: 0.8, freq: 'weekly' as const },
@@ -100,6 +102,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     battle: battleData,
     book: bookData,
     character: characterData,
+    combatcharacter: combatCharacterData,
     combat: combatData,
     dead: deadData,
     effect: effectData,

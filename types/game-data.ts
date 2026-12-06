@@ -18,6 +18,7 @@ export interface ScriptBranch {
 export interface DataRelations {
   Flag?: string[];
   Character?: string[];
+  CombatCharacter?: string[];
   Script?: string[];
   Book?: string[];
   Misc?: string[];

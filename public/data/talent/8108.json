@@ -1,1 +1,1 @@
-{"level":0,"skills":[["S8108","S8108_1","D012"]],"low":[],"rel":{"post":{"Effect":["D012","S8108","S8108_1"]},"pre":{"Book":["6005"]}}}
+{"level":0,"skills":[["S8108","S8108_1","D012"]],"low":[],"rel":{"post":{"Effect":["D012","S8108","S8108_1"]},"pre":{"Book":["6005"]},"inter":{"CombatCharacter":["trainee211_200_0","trainee214_001_0","trainee_group_212_001_0"]}}}

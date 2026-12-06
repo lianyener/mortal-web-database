@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { useSidebarStore } from '@/store/useSidebarStore';
 import { useItemDetail } from '@/hooks/queries/useItemDetail';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { getCombatCharacterNameId } from '@/lib/utils';
 import { ParsedText } from '@/components/shared/ParsedText';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -118,6 +119,7 @@ export function GlobalSidebar() {
                 'battle',
                 'flag',
                 'character',
+                'combatcharacter',
                 'book',
                 'equip',
                 'special',
@@ -172,7 +174,8 @@ function SidebarContent({ category, id, data }: any) {
 // 通用面板
 function DefaultInfo({ category, id, data }: any) {
   const { translateTerm, translateTermWithParam } = useAppTranslation();
-  const name = translateTermWithParam(`LabelName.${category}`, id);
+  const labelId = category === 'CombatCharacter' ? getCombatCharacterNameId(id) : id;
+  const name = translateTermWithParam(`LabelName.${category}`, labelId);
   const categoryAlias: { [key: string]: string } = { Talent: 'PlayerTalent', Dead: 'Library', End: 'Library', Achievement: 'Library', Effect: 'CombatSkill' };
   const desc = translateTerm(`${categoryAlias[category] ?? category}.Desc.${id}`, undefined, 0) || translateTerm(`${categoryAlias[category] ?? category}.${id}.Desc`, undefined, 0);
 
@@ -188,6 +191,12 @@ function DefaultInfo({ category, id, data }: any) {
           <div>
             <div className='text-xs text-muted-foreground mb-1'>{translateTerm('Web.Name')}</div>
             <div className='font-semibold text-lg'>{name}</div>
+          </div>
+        )}
+        {category === 'CombatCharacter' && data.balance && (
+          <div>
+            <div className='text-xs text-muted-foreground mb-1'>{translateTerm('PlayerStat.balance')}</div>
+            <div className='font-semibold text-base'>{translateTerm(`CombatStatBalance.${data.balance}`)}</div>
           </div>
         )}
         {desc && (

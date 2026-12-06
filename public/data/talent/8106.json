@@ -1,1 +1,1 @@
-{"level":0,"skills":[["S8106","S8106_1","D017"]],"low":[],"rel":{"post":{"Effect":["D017","S8106","S8106_1"]},"pre":{"Book":["7018"]}}}
+{"level":0,"skills":[["S8106","S8106_1","D017"]],"low":[],"rel":{"post":{"Effect":["D017","S8106","S8106_1"]},"pre":{"Book":["7018"]},"inter":{"CombatCharacter":["special201_001_0","special201_002_0","waiter1_001_0","waiter1_002_0"]}}}

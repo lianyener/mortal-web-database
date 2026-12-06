@@ -1,1 +1,1 @@
-{"level":0,"skills":[["E004","E004_1","D302"]],"low":[],"rel":{"post":{"Effect":["D302","E004","E004_1"]},"pre":{"Book":["7003"]}}}
+{"level":0,"skills":[["E004","E004_1","D302"]],"low":[],"rel":{"post":{"Effect":["D302","E004","E004_1"]},"pre":{"Book":["7003"]},"inter":{"CombatCharacter":["special204_001_0","special207_001_0","special207_002_0","trainee301_101_0"]}}}

@@ -1,1 +1,1 @@
-{"level":0,"skills":[["E003","E003_1","D301_1"]],"low":[],"rel":{"post":{"Effect":["D301_1","E003","E003_1"]},"pre":{"Book":["8007"]}}}
+{"level":0,"skills":[["E003","E003_1","D301_1"]],"low":[],"rel":{"post":{"Effect":["D301_1","E003","E003_1"]},"pre":{"Book":["8007"]},"inter":{"CombatCharacter":["brother3_002_0","brother3_003_0","brother3_100_0"]}}}

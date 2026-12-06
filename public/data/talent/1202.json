@@ -1,1 +1,1 @@
-{"level":0,"skills":[["F003","F003_1","D017"]],"low":[],"rel":{"post":{"Effect":["D017","F003","F003_1"],"Script":["ch8_4_6_1"]},"pre":{"Book":["2002"]}}}
+{"level":0,"skills":[["F003","F003_1","D017"]],"low":[],"rel":{"post":{"Effect":["D017","F003","F003_1"],"Script":["ch8_4_6_1"]},"pre":{"Book":["2002"]},"inter":{"CombatCharacter":["hero1_100_0","special103_002_0","special407_001_0","special407_002_0","special407_003_0"]}}}

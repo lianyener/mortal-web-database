@@ -2,6 +2,7 @@ import React, { useContext, createContext } from 'react';
 import { useRouter, usePathname, Link } from '@/i18n/navigation';
 import { useSidebarStore } from '@/store/useSidebarStore';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
+import { getCombatCharacterNameId } from '@/lib/utils';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 
 // 記錄當前所屬的 Trigger ID
@@ -48,7 +49,12 @@ export function ParsedText({ text }: { text: string }) {
         // 用詞翻譯
         else if (part.startsWith('[*') && part.endsWith('*]')) {
           const content = part.slice(2, -2);
-          const translated = translateParagraph(part, 0);
+          const match = content.match(regexLabel);
+          const category = match?.[1];
+          const targetId = match ? (match[2] ?? '').split(',')[0] : '';
+
+          const translatePart = category === 'CombatCharacter' && targetId ? `[*Label.CombatCharacter,${getCombatCharacterNameId(targetId)}*]` : part;
+          const translated = translateParagraph(translatePart, 0);
           const baseKey = content.split(',')[0].trim();
           let contentNode: React.ReactNode;
 
@@ -63,10 +69,7 @@ export function ParsedText({ text }: { text: string }) {
           }
 
           // 處理額外標籤
-          const match = content.match(regexLabel);
-          if (match) {
-            const category = match[1];
-            const targetId = (match[2] ?? '').split(',')[0];
+          if (match && category) {
 
             // 是否為連結
             let isLink = true;
@@ -283,6 +286,12 @@ export function ParsedText({ text }: { text: string }) {
               case 'Character':
                 tipName = translateTerm(`${i18nCategory}.${targetId}`, undefined, 0) + ` (${targetId})`;
                 break;
+              case 'CombatCharacter': {
+                const ccNameId = getCombatCharacterNameId(targetId);
+                const ccName = translateTerm(`CombatCharacter.Name.${ccNameId}`, undefined, 0);
+                tipName = ccName ? `${ccName} (${targetId})` : targetId;
+                break;
+              }
               case 'Stat':
               case 'Story':
               case 'Place':

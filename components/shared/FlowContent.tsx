@@ -278,11 +278,11 @@ export const FlowContent = ({ flow, triggerContent, scriptData, combatData, batt
     if (!content || content.length === 0) return <span className='text-muted-foreground italic'>-</span>;
     return (
       <div className='flex flex-col p-0 m-0 min-w-max sm:min-w-0 font-mixed'>
-        {combat.enemy && (
+        {(combat.enemyId || combat.enemy) && (
           <div className='flex items-start gap-2 mb-2 pb-2 border-b border-border/40 text-sm'>
             <span className='font-bold text-primary/80 shrink-0'>{translateTerm('Web.Enemy')}:</span>
             <div className='flex-1 min-w-0'>
-              <ParsedText text={combat.enemy} />
+              <ParsedText text={combat.enemyId ? `[*Label.CombatCharacter,${combat.enemyId}*]` : combat.enemy} />
             </div>
           </div>
         )}

@@ -1,1 +1,1 @@
-{"level":0,"skills":[["S904","S904_1"]],"low":[],"rel":{"post":{"Effect":["S904","S904_1"],"Book":["2301"],"Script":["S0213_02"]},"pre":{"Book":["2300"],"Script":["ch0_1_1"]}}}
+{"level":0,"skills":[["S904","S904_1"]],"low":[],"rel":{"post":{"Effect":["S904","S904_1"],"Book":["2301"],"Script":["S0213_02"]},"pre":{"Book":["2300"],"Script":["ch0_1_1"]},"inter":{"CombatCharacter":["special203_001_0","special3_001_0","special3_002_0","special3_003_0","trainee301_100_0","trainee301_101_0","trainee301_200_0"]}}}

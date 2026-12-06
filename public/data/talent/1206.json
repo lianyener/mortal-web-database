@@ -1,1 +1,1 @@
-{"level":0,"skills":[["S1206","S1206_1","D017"]],"low":[],"rel":{"post":{"Effect":["D017","S1206","S1206_1"]},"pre":{"Book":["6007"]}}}
+{"level":0,"skills":[["S1206","S1206_1","D017"]],"low":[],"rel":{"post":{"Effect":["D017","S1206","S1206_1"]},"pre":{"Book":["6007"]},"inter":{"CombatCharacter":["girl6_001_0","girl6_002_0","girl6_003_0","girl6_004_0","special820_001_0","trainee224_001_0"]}}}

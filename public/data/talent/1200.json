@@ -1,1 +1,1 @@
-{"level":0,"skills":[["F001"]],"low":[],"rel":{"post":{"Effect":["F001"]},"pre":{"Book":["3002"]}}}
+{"level":0,"skills":[["F001"]],"low":[],"rel":{"post":{"Effect":["F001"]},"pre":{"Book":["3002"]},"inter":{"CombatCharacter":["special4_003_0","special4_100_0"]}}}

@@ -1,1 +1,1 @@
-{"level":0,"skills":[["B303","B303_1"]],"low":[],"rel":{"post":{"Effect":["B303","B303_1"]},"pre":{"Script":["ch0_1_1"]}}}
+{"level":0,"skills":[["B303","B303_1"]],"low":[],"rel":{"post":{"Effect":["B303","B303_1"]},"inter":{"CombatCharacter":["special203_001_0","special3_001_0","special3_002_0","special3_003_0","special811_100_0","trainee301_001_0","trainee301_100_0","trainee301_200_0"]},"pre":{"Script":["ch0_1_1"]}}}

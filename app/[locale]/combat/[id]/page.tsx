@@ -100,7 +100,9 @@ function DataDetail({ data, id }: { data: any; id: string }) {
               </div>
               <div>
                 <div className='text-xs text-muted-foreground mb-1'>{translateTerm('Web.Enemy')}</div>
-                <div className='font-semibold text-foreground'>{translateParagraph(data.enemy)}</div>
+                <div className='font-semibold text-foreground'>
+                  {data.enemyId ? <ParsedText text={`[*Label.CombatCharacter,${data.enemyId}*]`} /> : translateParagraph(data.enemy)}
+                </div>
               </div>
             </div>
             <div className='border-t border-border/50 pt-4'>

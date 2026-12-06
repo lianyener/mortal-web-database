@@ -1,1 +1,1 @@
-{"level":0,"skills":[["A009"]],"low":[],"rel":{"post":{"Effect":["A009"]},"pre":{"Book":["3010"]}}}
+{"level":0,"skills":[["A009"]],"low":[],"rel":{"post":{"Effect":["A009"]},"pre":{"Book":["3010"]},"inter":{"CombatCharacter":["hero1_001_0","hero1_002_0","hero1_003_0","hero1_100_0","trainee241_001_0"]}}}

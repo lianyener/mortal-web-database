@@ -1,1 +1,1 @@
-{"level":0,"skills":[["G003","G003_1"]],"low":[],"rel":{"post":{"Effect":["G003","G003_1"]},"pre":{"Book":["6003","6015"],"Script":["talk_brother3_option_03"]}}}
+{"level":0,"skills":[["G003","G003_1"]],"low":[],"rel":{"post":{"Effect":["G003","G003_1"]},"pre":{"Book":["6003","6015"],"Script":["talk_brother3_option_03"]},"inter":{"CombatCharacter":["brother1_600_0","firebird1_001_0","girl5_001_0","girl5_001_1","girl5_002_0","girl5_3_001_1","girl5_500_0","special828_003_0","trainee201_001_0","trainee201_003_0","trainee201_004_0","trainee201_901_0","trainee204_001_0"]}}}
