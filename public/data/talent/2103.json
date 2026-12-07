@@ -1,1 +1,1 @@
-{"level":0,"skills":[["G004","G004_1","G004_2"]],"low":["2102"],"rel":{"post":{"Effect":["G004","G004_1","G004_2"]},"inter":{"CombatCharacter":["special813_001_0"]}}}
+{"level":0,"skills":[["G004","G004_1","G004_2"]],"low":["2102"],"rel":{"post":{"Effect":["G004","G004_1","G004_2"]},"pre":{"Book":["6011"]},"inter":{"CombatCharacter":["special813_001_0"]}}}

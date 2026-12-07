@@ -1,6 +1,48 @@
 {
   "Log": [
     {
+      "ID": "20261207-01",
+      "Date": "2026/12/07",
+      "GameVersion": "1.0.6001.3",
+      "Content": [
+        { "Category": "Web", "Type": "Other", "Text": ["基底遊戲資料更新到1.0.6001.3"] },
+        {
+          "Category": "Combat",
+          "Type": "Change",
+          "Text": [
+            "以下決鬥已調整：",
+            "[*Label.Combat,CL_1811_01*]：新增郁竹登場劇情，並使[*Label.Script,ch8_3_1_3_1*]第一個分岐成立可能"
+          ]
+        },
+        {
+          "Category": "CombatCharacter",
+          "Type": "Change",
+          "Text": [
+            "以下決鬥角色已調整：",
+            "[*Label.CombatCharacter,special214_0_001_0*]、[*Label.CombatCharacter,special214_1_001_0*]：新增技能[*Label.Talent,9100*]",
+            "[*Label.CombatCharacter,special405_001_0*]：新增技能[*Label.Talent,9501*]"
+          ]
+        },
+        {
+          "Category": "Book",
+          "Type": "Change",
+          "Text": [
+            "以下書籍已調整：",
+            "[*Label.Book,6011*]：調整條件及滿級效果"
+          ]
+        },
+        {
+          "Category": "Effect",
+          "Type": "Change",
+          "Text": [
+            "以下決鬥效果已調整：",
+            "[*Label.Effect,S3117*]：增加傷害減免上限",
+            "[*Label.Effect,S142*]：增加傷害減免上限"
+          ]
+        }
+      ]
+    },
+    {
       "ID": "20261206-01",
       "Date": "2026/12/06",
       "GameVersion": "1.0.6001.2",
