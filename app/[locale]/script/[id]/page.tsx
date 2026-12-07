@@ -78,7 +78,7 @@ function DataDetail({ data, id }: { data: any; id: string }) {
           <div className='flex justify-end items-center gap-2'>
             {hasTrigger && (
               <Button asChild variant='outline' size='sm' className='h-8 px-2.5 text-xs'>
-                <Link href={`/event?cat=script#${id}`}>
+                <Link href={`/event?cat=Script#${id}`}>
                   <Expand className='mr-1.5 size-3.5 text-muted-foreground' />
                   {translateTerm('Web.OpenInEventTable')}
                 </Link>
@@ -86,7 +86,7 @@ function DataDetail({ data, id }: { data: any; id: string }) {
             )}
             {hasPosition && (
               <Button asChild variant='outline' size='sm' className='h-8 px-2.5 text-xs'>
-                <Link href={`/random?cat=script#${id}`}>
+                <Link href={`/random?cat=Script#${id}`}>
                   <Expand className='mr-1.5 size-3.5 text-muted-foreground' />
                   {translateTerm('Web.OpenInRandomTable')}
                 </Link>
