@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { createAppTranslator } from '@/hooks/useAppTranslation';
+import { buildStaticPageMetadata } from '@/lib/seo';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  const { translateTerm } = createAppTranslator(t);
+type Props = { params: Promise<{ locale: string }> };
 
-  return { title: translateTerm('Web.Label.RandomTable', undefined, 2) };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  return buildStaticPageMetadata({
+    locale,
+    routePath: '/random',
+    titleKey: 'Web.Label.RandomTable'
+  });
 }
 
 export default function PageLayout({ children }: { children: React.ReactNode }) {

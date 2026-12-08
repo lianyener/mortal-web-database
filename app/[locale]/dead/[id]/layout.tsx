@@ -1,17 +1,11 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { createAppTranslator } from '@/hooks/useAppTranslation';
+import { buildDetailMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
-  const t = await getTranslations({ locale });
-  const { translateTerm } = createAppTranslator(t);
-  const itemName = translateTerm(`Library.Title.${id}`, undefined, 2);
-
-  // 回傳項目名稱
-  return { title: itemName };
+  return buildDetailMetadata({ locale, category: 'dead', id });
 }
 
 export default function DetailLayout({ children }: { children: React.ReactNode }) {

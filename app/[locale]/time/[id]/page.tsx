@@ -9,6 +9,7 @@ import { useAppTranslation } from '@/hooks/useAppTranslation';
 import { useItemDetail } from '@/hooks/queries/useItemDetail';
 import { useSidebarStore } from '@/store/useSidebarStore';
 import { DataRelation } from '@/components/shared/DataRelation';
+import { DetailPageHeader } from '@/components/shared/DetailPageHeader';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { Button } from '@/components/ui/button';
 
@@ -35,6 +36,7 @@ function TimeDetailContent() {
 
       {/* 主要閱讀區塊 */}
       <div className='max-w-5xl mx-auto px-6 space-y-6 transition-all duration-300'>
+        <DetailPageHeader category='time' id={id} />
         {isLoading && <div className='text-center text-muted-foreground py-10 tracking-widest animate-pulse'>{translateTermWithParam('Web.Msg.Loading', 'Time')}</div>}
         {isError && <div className='text-center text-destructive py-10 bg-destructive/10 rounded-md'>{translateTermWithParam('Web.Msg.LoadError', 'Time')}</div>}
 

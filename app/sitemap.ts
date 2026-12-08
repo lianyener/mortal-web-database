@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
+import { HREFLANG_MAP, SITE_URL } from '@/lib/seo';
 
 import achievementData from '@/public/data/achievement/all.json';
 import battleData from '@/public/data/battle/all.json';
@@ -25,16 +26,7 @@ import triggerData from '@/public/data/trigger/all.json';
 
 export const dynamic = 'force-static';
 
-const BASE_URL = 'https://mortal.eraser.moe';
 const DATA_LAST_MODIFIED = new Date('2026-12-02');
-
-// 將內部路由語系代碼對應至標準 BCP 47 語系標籤（供 hreflang 使用）
-const HREFLANG_MAP: Record<string, string> = {
-  'zh-tw': 'zh-Hant',
-  'zh-cn': 'zh-Hans',
-  kr: 'ko',
-  jp: 'ja',
-};
 
 // 為單一路徑產生全語系 Sitemap 項目（含 alternates.languages）
 function createLocalizedEntries(
@@ -46,12 +38,12 @@ function createLocalizedEntries(
   const languages: Record<string, string> = {};
   for (const locale of routing.locales) {
     const hreflang = HREFLANG_MAP[locale] ?? locale;
-    languages[hreflang] = `${BASE_URL}/${locale}${routePath}`;
+    languages[hreflang] = `${SITE_URL}/${locale}${routePath}`;
   }
 
   // 為每個語系產生一筆獨立的 <url> 項目
   return routing.locales.map((locale) => ({
-    url: `${BASE_URL}/${locale}${routePath}`,
+    url: `${SITE_URL}/${locale}${routePath}`,
     lastModified: DATA_LAST_MODIFIED,
     changeFrequency,
     priority,

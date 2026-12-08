@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { hasLocale } from 'next-intl';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { GlobalSidebar } from '@/components/sidebar/GlobalSidebar';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { routing } from '@/i18n/routing';
+import { buildRootMetadata } from '@/lib/seo';
 import './globals.css';
 
 // 生成靜態頁面
@@ -15,14 +16,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-// 頁面標題
+// 頁面標題與全域 SEO 設定
 export async function generateMetadata({ params }: { params: Promise<{ locale?: string }> }): Promise<Metadata> {
   const { locale = 'zh-tw' } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const t = await getTranslations({ locale });
-  const siteTitle = t.has('Web.SiteTitle') ? t('Web.SiteTitle') : 'Mortal Web Database';
-  return { title: { template: `%s - ${siteTitle}`, default: siteTitle }, description: t('About.introduction.0') };
+  return buildRootMetadata(locale);
 }
 
 export default async function RootLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale?: string }> }>) {
