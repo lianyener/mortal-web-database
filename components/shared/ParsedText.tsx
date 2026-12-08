@@ -2,7 +2,7 @@ import React, { useContext, createContext } from 'react';
 import { useRouter, usePathname, Link } from '@/i18n/navigation';
 import { useSidebarStore } from '@/store/useSidebarStore';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
-import { getCombatCharacterNameId } from '@/lib/utils';
+import { getCombatCharacterNameId, parseFlagTarget } from '@/lib/utils';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 
 // 記錄當前所屬的 Trigger ID
@@ -163,10 +163,15 @@ export function ParsedText({ text }: { text: string }) {
                 sidebarTargetId = targetId.split('.')[0];
                 break;
               case 'Flag':
-              case 'RelationshipFlag':
+              case 'RelationshipFlag': {
                 sidebarCategory = 'Flag';
-                sidebarTargetId = targetId.split('.')[0];
+                const { flagId, scenarioIndex, normalizedId } = parseFlagTarget(targetId);
+                sidebarTargetId = normalizedId;
+                if (flagId) {
+                  href = scenarioIndex !== null ? `/flag/${flagId}#${scenarioIndex}` : `/flag/${flagId}`;
+                }
                 break;
+              }
               case 'Relationship':
                 sidebarCategory = 'Character';
                 break;

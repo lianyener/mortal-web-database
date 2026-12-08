@@ -16,3 +16,13 @@ export function getStatLevelKey(key: string, value: number): string {
   const level = Math.min(5, Math.max(1, Math.floor(value / 20) + 1))
   return `StatLevel.${key}0${level}`
 }
+
+// 解析 Flag ID 與指定場景索引 (FlagId.X -> { flagId, scenarioIndex, normalizedId }，X 為 0 或無效時 scenarioIndex 為 null)
+export function parseFlagTarget(rawId: string): { flagId: string; scenarioIndex: number | null; normalizedId: string } {
+  const [flagId, rawScenario] = rawId.split('.')
+  if (rawScenario && /^[1-9]\d*$/.test(rawScenario)) {
+    const scenarioIndex = Number(rawScenario)
+    return { flagId, scenarioIndex, normalizedId: `${flagId}.${scenarioIndex}` }
+  }
+  return { flagId, scenarioIndex: null, normalizedId: flagId }
+}

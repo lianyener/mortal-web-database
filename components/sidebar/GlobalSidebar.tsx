@@ -1,14 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useQueryStates, parseAsString } from 'nuqs';
 import { ExternalLink, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { useSidebarStore } from '@/store/useSidebarStore';
 import { useItemDetail } from '@/hooks/queries/useItemDetail';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
-import { getCombatCharacterNameId, getStatLevelKey } from '@/lib/utils';
+import { getCombatCharacterNameId, getStatLevelKey, parseFlagTarget } from '@/lib/utils';
 import { ParsedText } from '@/components/shared/ParsedText';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -28,10 +28,25 @@ export function GlobalSidebar() {
   );
 
   // Zustand Store狀態
-  const { isOpen, category, id, openSidebar, closeSidebar } = useSidebarStore();
+  const { isOpen, category, id, focusVersion, openSidebar, closeSidebar } = useSidebarStore();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Flag 支援 FlagId.X 指定場景格式：查詢 JSON 仍使用主 FlagId，並抽出非 0 的場景索引
+  const isFlag = category?.toLowerCase() === 'flag';
+  const flagTarget = isFlag && id ? parseFlagTarget(id) : null;
+  const fetchId = flagTarget ? flagTarget.flagId : id;
+  const displayId = flagTarget ? flagTarget.normalizedId : id;
+  const flagScenarioIndex = flagTarget ? flagTarget.scenarioIndex : null;
 
   // 透過useItemDetail取得資料
-  const { data, isLoading, isError } = useItemDetail(category, id);
+  const { data, isLoading, isError } = useItemDetail(category, fetchId);
+
+  // 切換至非 Flag 項目時將側邊欄捲動位置歸零
+  useEffect(() => {
+    if (!isFlag && scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [isFlag, category, fetchId]);
 
   // 共通i18n解析邏輯
   const { translateTerm, translateTermWithParam } = useAppTranslation();
@@ -102,14 +117,14 @@ export function GlobalSidebar() {
           <SheetHeader className='text-left space-y-1 p-0'>
             <SheetTitle className='text-xl font-bold'>{translateTermWithParam('Web.ItemInfo', String(category))}</SheetTitle>
             <SheetDescription className='text-sm'>
-              {category}: {id}
+              {category}: {displayId}
             </SheetDescription>
           </SheetHeader>
 
           {/* 右上角操作按鈕群組 */}
           <div className='flex items-center gap-2 shrink-0'>
             {category &&
-              id &&
+              fetchId &&
               [
                 'mission',
                 'trigger',
@@ -134,7 +149,15 @@ export function GlobalSidebar() {
                 'dead'
               ].includes(String(category).toLowerCase()) && (
                 <Button asChild variant='outline' size='sm' className='h-8 w-8 shadow-sm text-muted-foreground hover:bg-muted transition-colors' title={translateTerm('Web.OpenInMainPage')}>
-                  <Link href={`/${category.toLowerCase()}/${id}`}>
+                  <Link
+                    href={
+                      flagTarget
+                        ? flagTarget.scenarioIndex !== null
+                          ? `/flag/${flagTarget.flagId}#${flagTarget.scenarioIndex}`
+                          : `/flag/${flagTarget.flagId}`
+                        : `/${category.toLowerCase()}/${fetchId}`
+                    }
+                  >
                     <ExternalLink className='size-3.5' />
                   </Link>
                 </Button>
@@ -146,12 +169,21 @@ export function GlobalSidebar() {
         </div>
 
         {/* 內部滾動區塊 */}
-        <div className='flex-1 overflow-y-auto p-5 sm:p-6'>
-          {category && id ? (
+        <div ref={scrollContainerRef} className='flex-1 overflow-y-auto p-5 sm:p-6'>
+          {category && fetchId ? (
             <div className='text-sm'>
               {isLoading && <p className='text-muted-foreground'>{translateTermWithParam('Web.Loading', category)}</p>}
               {isError && <p className='text-destructive'>{translateTermWithParam('Web.LoadError', category)}</p>}
-              {data && <SidebarContent category={category} id={id} data={data} />}
+              {data && (
+                <SidebarContent
+                  category={category}
+                  id={fetchId}
+                  data={data}
+                  scenarioIndex={flagScenarioIndex}
+                  focusVersion={focusVersion}
+                  scrollContainerRef={scrollContainerRef}
+                />
+              )}
             </div>
           ) : null}
         </div>
@@ -161,11 +193,11 @@ export function GlobalSidebar() {
 }
 
 // 側邊欄內容
-function SidebarContent({ category, id, data }: any) {
+function SidebarContent({ category, id, data, scenarioIndex, focusVersion, scrollContainerRef }: any) {
   // 是否採用特殊面板
   switch (category) {
     case 'Flag':
-      return <FlagInfo id={id} data={data} />;
+      return <FlagInfo id={id} data={data} scenarioIndex={scenarioIndex} focusVersion={focusVersion} scrollContainerRef={scrollContainerRef} />;
     case 'CombatCharacter':
       return <CombatCharacterInfo id={id} data={data} />;
     default:
@@ -342,8 +374,55 @@ function CombatCharacterInfo({ id, data }: any) {
 }
 
 // Flag 專用面板
-function FlagInfo({ id, data }: any) {
+function FlagInfo({
+  id,
+  data,
+  scenarioIndex,
+  focusVersion,
+  scrollContainerRef
+}: {
+  id: string;
+  data: any;
+  scenarioIndex: number | null;
+  focusVersion: number;
+  scrollContainerRef: RefObject<HTMLDivElement | null>;
+}) {
   const { translateTerm, translateParagraph, translateTermWithParam } = useAppTranslation();
+  const cardRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
+
+  // 指定非 0 場景時，僅捲動側邊欄內部容器至對應卡片並高光提示（不影響主頁面捲動與 Hash）
+  useEffect(() => {
+    let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+    const rafId = requestAnimationFrame(() => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+
+      if (scenarioIndex === null || !Array.isArray(data?.data) || scenarioIndex >= data.data.length) {
+        container.scrollTo({ top: 0 });
+        setHighlightedIndex(null);
+        return;
+      }
+
+      const targetEl = cardRefs.current[scenarioIndex];
+      if (!targetEl) return;
+
+      const containerRect = container.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      const targetTop = targetRect.top - containerRect.top + container.scrollTop - 16;
+
+      container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      setHighlightedIndex(scenarioIndex);
+      highlightTimer = setTimeout(() => {
+        setHighlightedIndex((prev) => (prev === scenarioIndex ? null : prev));
+      }, 2000);
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (highlightTimer) clearTimeout(highlightTimer);
+    };
+  }, [id, data, scenarioIndex, focusVersion, scrollContainerRef]);
 
   // 判斷類別(Combat/Battle/Script)取得Script標籤
   const getScriptLabel = (s: string) => {
@@ -379,7 +458,15 @@ function FlagInfo({ id, data }: any) {
               const subDesc = translateTerm(`Flag.${id}.${index}.Desc`);
 
               return (
-                <div key={index} className='p-4 bg-background rounded-xl border shadow-sm hover:border-primary/40 transition-colors'>
+                <div
+                  key={index}
+                  ref={(el) => {
+                    cardRefs.current[index] = el;
+                  }}
+                  className={`p-4 rounded-xl border shadow-sm transition-all duration-500 ${
+                    highlightedIndex === index ? 'bg-primary/10 ring-2 ring-primary border-primary' : 'bg-background hover:border-primary/40'
+                  }`}
+                >
                   {/* 對應場景 */}
                   <div className='pb-3 mb-3 border-b border-border/50'>
                     <div className='mb-1.5 text-xs text-muted-foreground'>{translateTerm('Web.Scenario')}</div>

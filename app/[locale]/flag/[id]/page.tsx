@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { Suspense } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import { TableProperties } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { useAppTranslation } from '@/hooks/useAppTranslation';
@@ -49,9 +49,90 @@ function FlagDetailContent() {
   );
 }
 
+// 解析網址 Hash 中的場景索引（僅接受大於 0 的整數，支援 #X 與 #scenario-X）
+function parseScenarioHash(rawHash: string): number | null {
+  if (!rawHash) return null;
+  const cleaned = decodeURIComponent(rawHash.replace(/^#/, '')).replace(/^scenario-/, '');
+  if (!/^[1-9]\d*$/.test(cleaned)) return null;
+  return Number(cleaned);
+}
+
 // 詳細資料元件
 function DataDetail({ data, id }: { data: any; id: string }) {
   const { translateTerm, translateTermWithParam } = useAppTranslation();
+  const searchParams = useSearchParams();
+  const cardRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const lastLocatedHashRef = useRef<string>('');
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
+
+  // 捲動並高光指定場景卡片
+  const locateScenario = useCallback(
+    (rawHash: string) => {
+      lastLocatedHashRef.current = rawHash;
+      const scenarioIndex = parseScenarioHash(rawHash);
+      if (scenarioIndex === null || !Array.isArray(data?.data) || scenarioIndex >= data.data.length) {
+        return;
+      }
+
+      const targetEl = cardRefs.current[scenarioIndex];
+      if (!targetEl) return;
+
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setHighlightedIndex(scenarioIndex);
+
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightedIndex((prev) => (prev === scenarioIndex ? null : prev));
+      }, 2000);
+    },
+    [data]
+  );
+
+  // 初次載入 / 切換 Flag ID / 監聽 hashchange & popstate 時定位至指定場景
+  useEffect(() => {
+    if (typeof window === 'undefined' || !Array.isArray(data?.data)) return;
+
+    const initialHash = window.location.hash;
+    lastLocatedHashRef.current = initialHash;
+
+    const rafId = requestAnimationFrame(() => {
+      if (initialHash) {
+        locateScenario(initialHash);
+      }
+    });
+
+    const handleHashChange = () => {
+      locateScenario(window.location.hash);
+    };
+
+    const handlePopState = () => {
+      if (window.location.hash !== lastLocatedHashRef.current) {
+        locateScenario(window.location.hash);
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handlePopState);
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, [id, data, locateScenario]);
+
+  // 處理同頁面透過 Next.js Link 變更 Hash（如從側邊欄點擊「在主頁面開啟」），避免單純開關側邊欄時重複捲動
+  useEffect(() => {
+    if (typeof window === 'undefined' || !Array.isArray(data?.data)) return;
+    const currentHash = window.location.hash;
+    if (currentHash && currentHash !== lastLocatedHashRef.current) {
+      const rafId = requestAnimationFrame(() => {
+        locateScenario(currentHash);
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+  }, [searchParams, data, locateScenario]);
 
   // 判斷類別(Combat/Battle/Script)取得Script標籤
   const getScriptLabel = (s: string) => {
@@ -99,7 +180,16 @@ function DataDetail({ data, id }: { data: any; id: string }) {
               const subDesc = translateTerm(`Flag.${id}.${index}.Desc`);
 
               return (
-                <div key={index} className='p-5 bg-card rounded-xl border shadow-sm hover:border-primary/40 transition-colors'>
+                <div
+                  key={index}
+                  id={`scenario-${index}`}
+                  ref={(el) => {
+                    cardRefs.current[index] = el;
+                  }}
+                  className={`scroll-mt-24 p-5 rounded-xl border shadow-sm transition-all duration-500 ${
+                    highlightedIndex === index ? 'bg-primary/10 ring-2 ring-primary border-primary' : 'bg-card hover:border-primary/40'
+                  }`}
+                >
                   <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                     <div className='flex flex-col gap-4'>
                       <div className='pb-3 border-b border-border/50'>

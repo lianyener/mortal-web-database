@@ -26,7 +26,7 @@ export function DetailPageHeader({ category, id }: DetailPageHeaderProps) {
         <ChevronRight className='size-3.5 opacity-50 shrink-0' aria-hidden='true' />
         <span className='font-mono break-all'>{id}</span>
       </nav>
-      <h1 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground break-words'>
+      <h1 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground wrap-break-word'>
         {headingTitle}
         {showIdSuffix && (
           <>
