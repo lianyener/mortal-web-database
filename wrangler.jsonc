@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mortal-web-database",
   "main": ".open-next/worker.js",
+  "keep_vars": true,
   "compatibility_date": "2026-11-23",
   "compatibility_flags": [
     "nodejs_compat"
