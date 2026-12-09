@@ -295,51 +295,63 @@ export const FlowContent = ({ flow, triggerContent, scriptData, combatData, batt
 
   if (flow.type === 'Battle' && battleData?.[flow.id]) {
     const battle = battleData[flow.id];
-    const end = battle.end;
-    if (!end || end.length === 0) return <span className='text-muted-foreground italic'>-</span>;
+    const content = Array.isArray(battle.content) ? battle.content : [];
+    const end = Array.isArray(battle.end) ? battle.end : [];
+
+    const mergedContent = [
+      ...content,
+      ...(end.length > 0
+        ? [
+            {
+              form: 'branch',
+              type: 'BattleEnd',
+              text: '',
+              branches: end.map((item: any, i: number) => ({
+                index: i,
+                text: item.condition,
+                content: [{ form: 'effect', text: item.result }]
+              }))
+            }
+          ]
+        : [])
+    ];
+
+    if (mergedContent.length === 0) return <span className='text-muted-foreground italic'>-</span>;
 
     const battleGroups = [
       { key: 'friend', label: translateTerm('Web.Friend') },
       { key: 'enemy', label: translateTerm('Web.Enemy') },
       { key: 'neutral', label: translateTerm('Web.Neutral') }
     ];
+    const hasGroups = battleGroups.some((g) => battle[g.key]?.name?.length > 0);
 
     return (
-      <div className='flex flex-col items-start text-sm/relaxed font-mixed'>
-        <div className='flex flex-col gap-1 w-full mb-2 pb-2 border-b border-border/40'>
-          {battleGroups.map((g) => {
-            const groupData = battle[g.key];
-            if (!groupData?.name || groupData.name.length === 0) return null;
-            return (
-              <div key={g.key} className='flex items-start gap-2 text-sm'>
-                <span className='font-bold text-primary/80 shrink-0'>{g.label}:</span>
-                <div className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5 flex-1 min-w-0'>
-                  {groupData.name.map((n: string, i: number) => (
-                    <div key={i} className='whitespace-nowrap'><ParsedText text={n} /></div>
-                  ))}
-                  <span className='text-muted-foreground text-xs ml-0.5 flex items-center'>
-                    (<ParsedText text={String(groupData.people)} /> {translateTerm('Web.People')})
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {end.map((item: any, i: number) => (
-          <div key={i} className='flex items-start w-full py-px gap-1'>
-            <span className='pl-0.5 text-muted-foreground shrink-0 select-none'>{i + 1}.</span>
-            <div className='flex flex-wrap items-center gap-x-0.5 gap-y-1 flex-1 min-w-0'>
-              <ParsedText text={`${item.condition}`} />
-              <div className='flex items-start gap-1.5 ml-0.5 text-foreground font-normal'>
-                <CircleArrowRight className='size-4 shrink-0 text-muted-foreground/50 mt-1.25' />
-                <div className='flex-1 min-w-0'>
-                  <div className='flex items-center whitespace-nowrap'>
-                    <ParsedText text={item.result} />
+      <div className='flex flex-col p-0 m-0 min-w-max sm:min-w-0 font-mixed'>
+        {hasGroups && (
+          <div className='flex flex-col gap-1 w-full mb-2 pb-2 border-b border-border/40'>
+            {battleGroups.map((g) => {
+              const groupData = battle[g.key];
+              if (!groupData?.name || groupData.name.length === 0) return null;
+              return (
+                <div key={g.key} className='flex items-start gap-2 text-sm'>
+                  <span className='font-bold text-primary/80 shrink-0'>{g.label}:</span>
+                  <div className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5 flex-1 min-w-0'>
+                    {groupData.name.map((n: string, i: number) => (
+                      <div key={i} className='whitespace-nowrap'>
+                        <ParsedText text={n} />
+                      </div>
+                    ))}
+                    <span className='text-muted-foreground text-xs ml-0.5 flex items-center'>
+                      (<ParsedText text={String(groupData.people)} /> {translateTerm('Web.People')})
+                    </span>
                   </div>
                 </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
+        )}
+        {mergedContent.map((node: any, idx: number) => (
+          <CombatNode key={idx} node={node} />
         ))}
       </div>
     );
