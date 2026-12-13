@@ -339,7 +339,7 @@ export function ParsedText({ text }: { text: string }) {
               case 'Page':
                 break;
               default:
-                tipName = translateTerm(`${i18nCategory}.Name.${targetId}`, undefined, 1) + ` (${targetId})`;
+                tipName = translateTerm(`${i18nCategory}.Name.${targetId}`, undefined, 2) + ` (${targetId})`;
                 tipDesc = translateTerm(`${i18nCategory}.Desc.${targetId}`, undefined, 0);
                 break;
             }

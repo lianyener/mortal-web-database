@@ -1,1 +1,1 @@
-{"state":"Buff","type":"Resident","plural":false,"noRepeat":false,"round":-1,"show":true,"rel":{"post":{"Effect":[]},"inter":{"Combat":["CL_1813_01"]}}}
+{"state":"Buff","type":"Resident","plural":false,"noRepeat":false,"round":-1,"show":true,"content":[],"effects":[],"rel":{"pre":{},"post":{"Effect":[]},"intra":{},"to":{},"inter":{"Combat":["CL_1813_01"]}}}

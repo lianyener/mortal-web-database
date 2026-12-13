@@ -1,1 +1,1 @@
-{"state":"Buff","type":"Countdown","plural":false,"noRepeat":false,"round":-1,"show":false,"rel":{"post":{"Effect":[]},"pre":{"Talent":["3004"]}}}
+{"state":"Buff","type":"Countdown","plural":false,"noRepeat":false,"round":-1,"show":false,"content":[{"form":"branch","type":"Effect","text":"","branches":[{"index":0,"text":"[*EffectPhase.Init*]","content":[{"form":"effect","text":"[*PlayerStat.sp*]+10"}],"effects":["Stat"]}],"effects":["Stat"]}],"effects":["Stat"],"rel":{"pre":{"Talent":["3004"]},"post":{"Effect":[]},"intra":{},"to":{}}}

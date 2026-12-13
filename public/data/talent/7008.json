@@ -1,1 +1,1 @@
-{"level":3,"skills":[[],["S7008_1"],["S7008_2"],["S7008_3"]],"low":[],"rel":{"post":{"Effect":["S7008_1","S7008_2","S7008_3"]},"pre":{"Book":["7014"]},"inter":{"CombatCharacter":["special407_001_0","special407_002_0","special407_003_0"]}}}
+{"level":3,"skills":[[],["S7008_1","D017"],["S7008_2","D017"],["S7008_3","D017"]],"low":[],"rel":{"post":{"Effect":["D017","D017","D017","S7008_1","S7008_2","S7008_3"]},"pre":{"Book":["7014"]},"inter":{"CombatCharacter":["special407_001_0","special407_002_0","special407_003_0"]}}}

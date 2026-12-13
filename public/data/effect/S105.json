@@ -1,1 +1,1 @@
-{"state":"Buff","type":"Resident","plural":false,"noRepeat":false,"round":-1,"show":true,"rel":{"post":{"Effect":[]}}}
+{"state":"Buff","type":"Resident","plural":false,"noRepeat":false,"round":-1,"show":true,"content":[{"form":"branch","type":"Effect","text":"","branches":[{"index":0,"text":"[*EffectPhase.Passive*]","content":[{"form":"effect","text":"[*CombatStat.six-stats*]、[*CombatStat.defence*]+10%"}],"effects":["Stat"]}],"effects":["Stat"]}],"effects":["Stat"],"rel":{"pre":{"Effect":["C241"]},"post":{"Effect":[]},"intra":{},"to":{}}}

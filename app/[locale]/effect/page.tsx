@@ -53,7 +53,7 @@ function DataList({ data }: { data: Record<string, any> | any[] }) {
   const itemsPerPage = 100;
 
   // 篩選器狀態
-  const [showOnly, setShowOnly] = useState(true);
+  const [showOnly, setShowOnly] = useState(false);
   const [stateFilter, setStateFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
 
@@ -76,6 +76,7 @@ function DataList({ data }: { data: Record<string, any> | any[] }) {
 
   // 篩選變更時回到第一頁
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage(1);
   }, [showOnly, stateFilter, typeFilter]);
 
@@ -84,7 +85,7 @@ function DataList({ data }: { data: Record<string, any> | any[] }) {
     let sourceList = list;
 
     // 顯示隱藏過濾
-    if (showOnly) sourceList = sourceList.filter((item: any) => translateTerm(`CombatSkill.Desc.${item.id}`, undefined, 0) !== '');
+    if (showOnly) sourceList = sourceList.filter((item: any) => item.show === true);
 
     // 狀態與類型過濾
     if (stateFilter !== 'all') sourceList = sourceList.filter((item: any) => item.state === stateFilter);
@@ -193,7 +194,7 @@ function DataList({ data }: { data: Record<string, any> | any[] }) {
             </thead>
             <tbody className='divide-y divide-border/70'>
               {displayList.map((item: any) => {
-                const hide = translateTerm(`CombatSkill.Desc.${item.id}`, undefined, 0) === '';
+                const hide = item.show !== true;
 
                 return (
                   <tr key={item.id} className={`relative hover:bg-muted/50 transition-colors group cursor-pointer ${hide ? 'opacity-50 grayscale hover:opacity-100 hover:grayscale-0' : ''}`}>

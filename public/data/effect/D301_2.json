@@ -1,1 +1,1 @@
-{"state":"Buff","type":"Countdown","plural":false,"noRepeat":true,"round":3,"show":true,"rel":{"post":{"Effect":[]}}}
+{"state":"Buff","type":"Countdown","plural":false,"noRepeat":true,"round":3,"show":true,"content":[{"form":"branch","type":"Effect","text":"","branches":[{"index":0,"text":"[*EffectPhase.Passive*]","content":[{"form":"effect","text":"[*EffectText.CostStaminaDamageHp,100*]"}],"effects":["Damage"]}],"effects":["Damage"]}],"effects":["Damage"],"rel":{"pre":{},"post":{"Effect":[]},"intra":{},"to":{}}}
